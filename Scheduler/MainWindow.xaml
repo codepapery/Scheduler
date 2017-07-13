@@ -5,8 +5,40 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Scheduler"
         mc:Ignorable="d"
-        Title="Планировщик перерывов" Height="482.895" Width="806.579">
-    <Grid>
-
+        Title="Планировщик перерывов" MinHeight="470" MinWidth="802" Height="470" Width="802">
+    <Grid x:Name="MainGrid">
+        <Menu x:Name="MainMenu" Height="25" Margin="0,10,0,0" VerticalAlignment="Top">
+            <MenuItem Header="Настройки" Height="25" Width="74" Click="MenuItem_Click"/>
+            <MenuItem Header="Извлечь данные" Height="25" Width="109" Click="MenuItem_Click"/>
+            <MenuItem Header="Выход" Height="25" Width="51" Click="MenuItem_Click"/>
+            <MenuItem Header="О программе" Height="25" Width="89" Click="MenuItem_Click"/>
+        </Menu>
+        <DataGrid x:Name="DGEmployee" AutoGenerateColumns="False" Margin="10,40" SelectionUnit="Cell" SelectionMode="Single">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ФИО" IsReadOnly="True" Binding="{Binding Path=FullName}" />
+                <DataGridTextColumn Header="Смена" Binding="{Binding Path=Schedule, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="1" Binding="{Binding Path=Interval1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="2" Binding="{Binding Path=Interval2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="3" Binding="{Binding Path=Interval3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="4" Binding="{Binding Path=Interval4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="5" Binding="{Binding Path=Interval5, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <StatusBar Margin="10,0,10,10" Height="25" VerticalAlignment="Bottom">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"></ColumnDefinition>
+                            <ColumnDefinition Width="auto"></ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                    </Grid>
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <TextBlock x:Name="LeftTxtBlock"/>
+            <StatusBarItem Grid.Column="1">
+                <TextBlock x:Name="RightTxtBlock"/>
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>
