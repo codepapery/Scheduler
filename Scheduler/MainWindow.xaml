@@ -24,6 +24,7 @@
             </DataGrid>
             <DataGrid DockPanel.Dock="Right" x:Name="DGSchedule" AutoGenerateColumns="False" Margin="0 40 10 40" SelectionUnit="Cell" SelectionMode="Single"
                       ColumnHeaderHeight="40"
+                      KeyUp="DGSchedule_KeyUp"
                       ScrollViewer.CanContentScroll="True"
                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
