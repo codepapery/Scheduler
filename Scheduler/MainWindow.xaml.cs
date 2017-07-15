@@ -5,6 +5,8 @@ using System.Data;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Media;
 
 namespace Scheduler
 {
@@ -13,7 +15,8 @@ namespace Scheduler
         private SettingsStruct MainSettings;
         private ObservableCollection<Worker> Staff;
         private int id;
-        DateTime MinStartShift, MaxEndShift;
+        private DateTime MinStartShift, MaxEndShift;
+        private int[][] Scheduler;
 
         public MainWindow()
         {
@@ -95,16 +98,28 @@ namespace Scheduler
                     MaxEndShift = w.EndShift;
             }
             List<string> label = new List<string>();
+            int count = 0;
             for(DateTime start = MinStartShift; start < MaxEndShift; start = start.AddMinutes(5))
-                label.Add(start.ToShortTimeString() + "-" + start.AddMinutes(5).ToShortTimeString());
+            {
+                label.Add(start.ToShortTimeString() + "-" + start.AddMinutes(5).ToShortTimeString() +
+                    "\n[100%]");
+                count++;
+            }
+            Scheduler = new int[id][];
+            for (int i = 0; i < id; i++)
+            {
+                Scheduler[i] = new int[count + 1];
+                Scheduler[i][0] = i + 1;
+            }
             foreach(string str in label)
             {
                 DataGridTextColumn column = new DataGridTextColumn();
                 column.Header = str;
                 column.IsReadOnly = true;
+                column.Binding = new Binding(String.Format($"[{label.LastIndexOf(str) + 1}]"));
                 DGSchedule.Columns.Add(column);
             }
-            DGSchedule.ItemsSource = Staff;
+            DGSchedule.ItemsSource = Scheduler;
         }
 
         private void LoadingSettings()
@@ -129,6 +144,26 @@ namespace Scheduler
                 wrSettings.Close();
                 LeftTxtBlock.Text = "Создан новый файл: Spreader.INI";
             }
+        }
+
+        private void DGSchedule_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            DataGrid dg = sender as DataGrid;
+            int[] array = (int[])dg.CurrentItem;
+            int col = dg.CurrentColumn.DisplayIndex, row = array[0] - 1;
+            if (Scheduler[row][col] == 1) Scheduler[row][col] = 0;
+            else Scheduler[row][col] = 1;
+            int count = 0;
+            for (int i = 0; i < id; i++)
+                if (Scheduler[i][col] == 1) count++;
+            int freepercent = 100 - count * 100 / id;
+            string header = dg.CurrentColumn.Header.ToString();
+            int idx = header.IndexOf('[');
+            header = header.Remove(idx + 1);
+            header += $"{freepercent}%]";
+            dg.CurrentColumn.Header = header;
+            DGSchedule.ItemsSource = null;
+            DGSchedule.ItemsSource = Scheduler;
         }
 
         private void SaveSettings()
