@@ -5,8 +5,25 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Scheduler"
         mc:Ignorable="d"
-        Title="wSettings" Height="300" Width="300">
+        Title="Настойки" Height="212" Width="381" ResizeMode="NoResize">
     <Grid>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Label Grid.Row="1" Grid.Column="0" Content="Имя файла с графиком:" />
+        <TextBox x:Name="tbSchedule" Grid.Row="1" Grid.Column="1" Margin="0 3 25 3"/>
+        <Label Grid.Row="3" Grid.Column="0" Content="Название листа с графиком:" />
+        <TextBox x:Name="tbNLSchedule" Grid.Row="3" Grid.Column="1" Margin="0 3 25 3"/>
+        <Button IsDefault="True" Grid.Row="5" Grid.Column="2" Content="OK" Click="Accept_Click" Margin="3 0 100 5"/>
+        <Button IsCancel="True" Grid.Row="5" Grid.Column="2" Content="Отмена" Margin="100 0 3 5"/>
     </Grid>
 </Window>

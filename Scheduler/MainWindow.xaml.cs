@@ -2,32 +2,37 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Scheduler
 {
     public partial class MainWindow : Window
     {
+        private SettingsStruct MainSettings;
         private ObservableCollection<Worker> Staff;
+
         public MainWindow()
         {
             InitializeComponent();
+            LoadingSettings();
             RightTxtBlock.Text = "Сегодня: " + DateTime.Today.ToShortDateString();
         }
 
         private void MenuItem_Click(object sender, RoutedEventArgs e)
         {
+            if (((MenuItem)sender).Header.ToString() == "Настройки")
+            {
+                wSettings wSettings = new wSettings(MainSettings);
+                wSettings.ShowDialog();
+                if (wSettings.DialogResult == true)
+                {
+                    MainSettings = wSettings.dwSettings;
+                    SaveSettings();
+                }
+            }
+
             if (((MenuItem)sender).Header.ToString() == "Выход")
                 Application.Current.Shutdown();
 
@@ -36,13 +41,13 @@ namespace Scheduler
 
             if (((MenuItem)sender).Header.ToString() == "Извлечь данные")
             {
-                ExcelDataImport edi = new ExcelDataImport(ckDiscrete.fnSchedule);
+                ExcelDataImport edi = new ExcelDataImport(MainSettings.fnSchedule);
                 if (!edi.Connection())
                 {
                     LeftTxtBlock.Text = edi.ErrorMessage;
                     return;
                 }
-                if (!edi.ImportTable(ckDiscrete.fnListNameS))
+                if (!edi.ImportTable(MainSettings.fnListNameS))
                 {
                     LeftTxtBlock.Text = edi.ErrorMessage;
                     return;
@@ -52,10 +57,59 @@ namespace Scheduler
                 foreach (DataRow row in edi.tb.Rows)
                     if (row[1].ToString() == "Оффлайн")
                         SearchAndAddWorker(row);
-                TotalFVRSelectedWorkers();
 
                 DGEmployee.ItemsSource = Staff;
             }
+        }
+
+        private void SearchAndAddWorker(DataRow row)
+        {
+            int curday = DateTime.Now.Day;
+            int offsetday = 5 + curday;
+            try
+            {
+                string schema = row[offsetday].ToString();
+                if (schema.IndexOf(':') != -1)
+                    Staff.Add(new Worker(row[4].ToString(), row[offsetday].ToString()));
+            }
+            catch (IndexOutOfRangeException)
+            {
+                LeftTxtBlock.Text = $"Ошибка! Нет данных за {DateTime.Today.ToShortDateString()}";
+            }
+        }
+
+        private void LoadingSettings()
+        {
+            try
+            {
+                StreamReader rdSettings = new StreamReader(@"Spreader.INI", System.Text.Encoding.Default);
+                List<string> ToWrite = new List<string>();
+                while (!rdSettings.EndOfStream)
+                {
+                    ToWrite.Add(rdSettings.ReadLine());
+                }
+                MainSettings.FromFile(ToWrite);
+            }
+            catch (FileNotFoundException)
+            {
+                MainSettings = new SettingsStruct("e.xlsx", "График$");
+                StreamWriter wrSettings = new StreamWriter(@"Spreader.INI", false, System.Text.Encoding.Default);
+                List<string> ToWrite = MainSettings.ToFile();
+                foreach (string str in ToWrite)
+                    wrSettings.WriteLine(str);
+                wrSettings.Close();
+                LeftTxtBlock.Text = "Создан новый файл: Spreader.INI";
+            }
+        }
+
+        private void SaveSettings()
+        {
+            StreamWriter wrSettings = new StreamWriter(@"Spreader.INI", false, System.Text.Encoding.Default);
+            List<string> ToWrite = MainSettings.ToFile();
+            foreach (string str in ToWrite)
+                wrSettings.WriteLine(str);
+            wrSettings.Close();
+            LeftTxtBlock.Text = "Настройки сохранены в файл: Spreader.INI";
         }
     }
 }

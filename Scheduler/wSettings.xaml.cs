@@ -19,9 +19,23 @@ namespace Scheduler
     /// </summary>
     public partial class wSettings : Window
     {
-        public wSettings()
+        public SettingsStruct dwSettings;
+
+        public wSettings(SettingsStruct ss)
         {
             InitializeComponent();
+            tbSchedule.Text = ss.fnSchedule;
+            tbNLSchedule.Text = ss.fnListNameS;
+        }
+
+        private void Accept_Click(object sender, RoutedEventArgs e)
+        {
+            dwSettings = new SettingsStruct()
+            {
+                fnSchedule = tbSchedule.Text,
+                fnListNameS = tbNLSchedule.Text
+            };
+            this.DialogResult = true;
         }
     }
 }

@@ -43,34 +43,20 @@ namespace Scheduler
             {
                 try
                 {
-                    string temp, part1, part2;
-                    double dStart, dEnd;
-                    bool fSearch = true;
+                    double dStart = 0, dEnd = 0;
                     FRV = 0;
-                    if (Schedule.IndexOf('/') != -1)
+                    string[] result = Schedule.Split('/');
+                    foreach (string str in result)
                     {
-                        int idx = Schedule.IndexOf('/');
-                        part1 = Schedule.Substring(0, idx);
-                        part2 = Schedule.Substring(idx + 1);
-                    }
-                    else
-                    {
-                        part1 = part2 = Schedule;
-                    }
-                    while (fSearch)
-                    {
-                        int idx1 = part1.IndexOf(':');
-                        dStart = Convert.ToDouble(part1.Substring(0, idx1));
-                        int idx2 = part1.IndexOf('-');
-                        dStart += Convert.ToDouble(part1.Substring(idx1 + 1, idx2 - idx1 - 1)) / 60.0;
-                        temp = part1.Substring(idx2 + 1);
-                        idx1 = temp.IndexOf(':');
-                        dEnd = Convert.ToDouble(temp.Substring(0, idx1));
-                        dEnd += Convert.ToDouble(temp.Substring(idx1 + 1)) / 60.0;
+                        int offset = str.IndexOf('-');
+                        TimeSpan ts = TimeSpan.Parse(str.Substring(0, offset));
+                        dStart += ts.TotalHours;
+                        ts = TimeSpan.Parse(str.Substring(offset + 1));
+                        dEnd += ts.TotalHours;
                         FRV += dEnd - dStart;
-                        if (part1 != part2) part1 = part2;
-                        else fSearch = false;
+                        dEnd = dStart = 0;
                     }
+
                     if (FRV >= 4.5 && FRV < 9) FRV -= 0.5;
                     else if (FRV >= 9) FRV -= 1;
                 }
@@ -82,5 +68,4 @@ namespace Scheduler
             }
         }
     }
-}
 }
