@@ -6,6 +6,9 @@ namespace Scheduler
     class Worker : INotifyPropertyChanged
     {
         private string mSchedule;
+        public int ID { get; protected set; }
+        public DateTime StartShift { get; protected set; }
+        public DateTime EndShift { get; protected set; }
         public string FullName { get; protected set; }
         public double FRV { get; set; }
         public string Schedule
@@ -30,10 +33,12 @@ namespace Scheduler
             }
         }
 
-        public Worker(string FullName, string Schedule)
+        public Worker(int ID, string FullName, string Schedule)
         {
+            this.ID = ID;
             this.FullName = FullName;
             this.Schedule = Schedule;
+            StartShift = EndShift = DateTime.Today;
             CalculatingFRV();
         }
 
@@ -50,15 +55,16 @@ namespace Scheduler
                     {
                         int offset = str.IndexOf('-');
                         TimeSpan ts = TimeSpan.Parse(str.Substring(0, offset));
+                        if (StartShift.Add(ts) < StartShift || StartShift == DateTime.Today)
+                            StartShift = DateTime.Today.Add(ts);
                         dStart += ts.TotalHours;
                         ts = TimeSpan.Parse(str.Substring(offset + 1));
+                        if (EndShift.Add(ts) < EndShift || EndShift == DateTime.Today)
+                            EndShift = DateTime.Today.Add(ts);
                         dEnd += ts.TotalHours;
                         FRV += dEnd - dStart;
                         dEnd = dStart = 0;
                     }
-
-                    if (FRV >= 4.5 && FRV < 9) FRV -= 0.5;
-                    else if (FRV >= 9) FRV -= 1;
                 }
                 catch (Exception)
                 {

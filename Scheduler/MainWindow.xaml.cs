@@ -12,10 +12,13 @@ namespace Scheduler
     {
         private SettingsStruct MainSettings;
         private ObservableCollection<Worker> Staff;
+        private int id;
+        DateTime MinStartShift, MaxEndShift;
 
         public MainWindow()
         {
             InitializeComponent();
+            MinStartShift = MaxEndShift = DateTime.Today;
             LoadingSettings();
             RightTxtBlock.Text = "Сегодня: " + DateTime.Today.ToShortDateString();
         }
@@ -54,10 +57,11 @@ namespace Scheduler
                 }
 
                 Staff = new ObservableCollection<Worker>();
+                id = 0;
                 foreach (DataRow row in edi.tb.Rows)
                     if (row[1].ToString() == "Оффлайн")
                         SearchAndAddWorker(row);
-
+                AddNewColumnsInDG();
                 DGEmployee.ItemsSource = Staff;
             }
         }
@@ -70,12 +74,37 @@ namespace Scheduler
             {
                 string schema = row[offsetday].ToString();
                 if (schema.IndexOf(':') != -1)
-                    Staff.Add(new Worker(row[4].ToString(), row[offsetday].ToString()));
+                {
+                    id++;
+                    Staff.Add(new Worker(id, row[4].ToString(), row[offsetday].ToString()));
+                }
             }
             catch (IndexOutOfRangeException)
             {
                 LeftTxtBlock.Text = $"Ошибка! Нет данных за {DateTime.Today.ToShortDateString()}";
             }
+        }
+
+        private void AddNewColumnsInDG()
+        {
+            foreach(Worker w in Staff)
+            {
+                if (MinStartShift > w.StartShift || MinStartShift == DateTime.Today)
+                    MinStartShift = w.StartShift;
+                if (MaxEndShift < w.EndShift || MaxEndShift == DateTime.Today)
+                    MaxEndShift = w.EndShift;
+            }
+            List<string> label = new List<string>();
+            for(DateTime start = MinStartShift; start < MaxEndShift; start = start.AddMinutes(5))
+                label.Add(start.ToShortTimeString() + "-" + start.AddMinutes(5).ToShortTimeString());
+            foreach(string str in label)
+            {
+                DataGridTextColumn column = new DataGridTextColumn();
+                column.Header = str;
+                column.IsReadOnly = true;
+                DGSchedule.Columns.Add(column);
+            }
+            DGSchedule.ItemsSource = Staff;
         }
 
         private void LoadingSettings()

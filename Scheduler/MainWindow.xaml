@@ -13,17 +13,24 @@
             <MenuItem Header="Выход" Height="25" Width="51" Click="MenuItem_Click"/>
             <MenuItem Header="О программе" Height="25" Width="89" Click="MenuItem_Click"/>
         </Menu>
-        <DataGrid x:Name="DGEmployee" AutoGenerateColumns="False" Margin="10,40" SelectionUnit="Cell" SelectionMode="Single">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="ФИО" IsReadOnly="True" Binding="{Binding Path=FullName}" />
-                <DataGridTextColumn Header="Смена" Binding="{Binding Path=Schedule, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <DataGridTextColumn Header="1" Binding="{Binding Path=Interval1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <DataGridTextColumn Header="2" Binding="{Binding Path=Interval2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <DataGridTextColumn Header="3" Binding="{Binding Path=Interval3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <DataGridTextColumn Header="4" Binding="{Binding Path=Interval4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <DataGridTextColumn Header="5" Binding="{Binding Path=Interval5, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-            </DataGrid.Columns>
-        </DataGrid>
+        <DockPanel LastChildFill="True">
+            <DataGrid DockPanel.Dock="Left" x:Name="DGEmployee" AutoGenerateColumns="False" Margin="10 40 0 40" SelectionUnit="Cell" SelectionMode="Single"
+                      ScrollViewer.HorizontalScrollBarVisibility="Visible">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" IsReadOnly="True" Binding="{Binding Path=ID}" />
+                    <DataGridTextColumn Header="ФИО" IsReadOnly="True" Binding="{Binding Path=FullName}" />
+                    <DataGridTextColumn Header="Смена" Binding="{Binding Path=Schedule, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <DataGrid DockPanel.Dock="Right" x:Name="DGSchedule" AutoGenerateColumns="False" Margin="0 40 10 40" SelectionUnit="Cell" SelectionMode="Single"
+                      ScrollViewer.CanContentScroll="True"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" IsReadOnly="True" Binding="{Binding Path=ID}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
         <StatusBar Margin="10,0,10,10" Height="25" VerticalAlignment="Bottom">
             <StatusBar.ItemsPanel>
                 <ItemsPanelTemplate>
