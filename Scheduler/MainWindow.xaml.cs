@@ -61,8 +61,9 @@ namespace Scheduler
                 foreach (DataRow row in edi.tb.Rows)
                     if (row[1].ToString() == "Оффлайн")
                         SearchAndAddWorker(row);
+                foreach (Worker man in Staff)
+                    GenerateSchedule(man);
                 DGEmployee.ItemsSource = Staff;
-                GenerateSchedule();
             }
         }
 
@@ -119,31 +120,35 @@ namespace Scheduler
             LeftTxtBlock.Text = "Настройки сохранены в файл: Spreader.INI";
         }
 
-        private void GenerateSchedule()
+        private void GenerateSchedule(Worker man)
         {
-            StreamWriter result = new StreamWriter(@"result.txt", false, System.Text.Encoding.Default);
             DateTime Start;
-            for (int A = 60;A<=120;A+=15)
-                for(int B =75;B<=135;B+=15)
-                    for(int C=90;C<=150;C+=15)
-                        for(int D=75;D<=135;D+=15)
-                            for(int E=90;E<=150;E+=15)
-                                if(A+B+C+D+E == 600)
+            if (man.FRV != 12) return;
+            for (int A = 60; A <= 120; A += 15)
+                for (int B = 75; B <= 135; B += 15)
+                    for (int C = 90; C <= 150; C += 15)
+                        for (int D = 75; D <= 135; D += 15)
+                            for (int E = 90; E <= 150; E += 15)
+                                if (A + B + C + D + E == 600)
                                 {
-                                    Start = DateTime.Today.AddHours(9);
+                                    Start = man.StartShift;
                                     Start = Start.AddMinutes(A);
-                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(15).ToShortTimeString() + " ");
+                                    man.Schedule1 = Start.ToShortTimeString() + " - " + 
+                                        Start.AddMinutes(15).ToShortTimeString();
                                     Start = Start.AddMinutes(B);
-                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(30).ToShortTimeString() + " ");
+                                    man.Schedule2 = Start.ToShortTimeString() + " - " + 
+                                        Start.AddMinutes(30).ToShortTimeString();
                                     Start = Start.AddMinutes(C);
-                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(15).ToShortTimeString() + " ");
+                                    man.Schedule3 = Start.ToShortTimeString() + " - " +
+                                        Start.AddMinutes(15).ToShortTimeString();
                                     Start = Start.AddMinutes(D);
-                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(30).ToShortTimeString() + " ");
+                                    man.Schedule4 = Start.ToShortTimeString() + " - " +
+                                        Start.AddMinutes(30).ToShortTimeString();
                                     Start = Start.AddMinutes(E);
-                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(15).ToShortTimeString() + " ");
-                                    result.WriteLine();
+                                    man.Schedule5 = Start.ToShortTimeString() + " - " +
+                                        Start.AddMinutes(15).ToShortTimeString();
+                                    break;
                                 }
-            result.Close();
         }
     }
 }

@@ -14,12 +14,17 @@
             <MenuItem Header="О программе" Height="25" Width="89" Click="MenuItem_Click"/>
         </Menu>
         <DockPanel LastChildFill="True">
-            <DataGrid DockPanel.Dock="Left" x:Name="DGEmployee" ColumnHeaderHeight="40" AutoGenerateColumns="False" Margin="10 40 10 40"
+            <DataGrid DockPanel.Dock="Left" x:Name="DGEmployee" AutoGenerateColumns="False" Margin="10 40 10 40"
                       ScrollViewer.HorizontalScrollBarVisibility="Visible">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="ID" IsReadOnly="True" Binding="{Binding Path=ID}" />
                     <DataGridTextColumn Header="ФИО" IsReadOnly="True" Binding="{Binding Path=FullName}" />
                     <DataGridTextColumn Header="Смена" IsReadOnly="True" Binding="{Binding Path=Schedule, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <DataGridTextColumn Header="Перерыв 1" Binding="{Binding Path=Schedule1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <DataGridTextColumn Header="Перерыв 2" Binding="{Binding Path=Schedule2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <DataGridTextColumn Header="Перерыв 3" Binding="{Binding Path=Schedule3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <DataGridTextColumn Header="Перерыв 4" Binding="{Binding Path=Schedule4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <DataGridTextColumn Header="Перерыв 5" Binding="{Binding Path=Schedule5, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>

@@ -6,6 +6,11 @@ namespace Scheduler
     class Worker : INotifyPropertyChanged
     {
         private string mSchedule;
+        private string mSchedule1;
+        private string mSchedule2;
+        private string mSchedule3;
+        private string mSchedule4;
+        private string mSchedule5;
         public int ID { get; protected set; }
         public DateTime StartShift { get; protected set; }
         public DateTime EndShift { get; protected set; }
@@ -17,6 +22,51 @@ namespace Scheduler
             set
             {
                 mSchedule = value;
+                OnPropertyChanged("Schedule");
+            }
+        }
+        public string Schedule1
+        {
+            get { return mSchedule1; }
+            set
+            {
+                mSchedule1 = value;
+                OnPropertyChanged("Schedule");
+            }
+        }
+        public string Schedule2
+        {
+            get { return mSchedule2; }
+            set
+            {
+                mSchedule2 = value;
+                OnPropertyChanged("Schedule");
+            }
+        }
+        public string Schedule3
+        {
+            get { return mSchedule3; }
+            set
+            {
+                mSchedule3 = value;
+                OnPropertyChanged("Schedule");
+            }
+        }
+        public string Schedule4
+        {
+            get { return mSchedule4; }
+            set
+            {
+                mSchedule4 = value;
+                OnPropertyChanged("Schedule");
+            }
+        }
+        public string Schedule5
+        {
+            get { return mSchedule5; }
+            set
+            {
+                mSchedule5 = value;
                 OnPropertyChanged("Schedule");
             }
         }
