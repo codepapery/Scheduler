@@ -14,23 +14,12 @@
             <MenuItem Header="О программе" Height="25" Width="89" Click="MenuItem_Click"/>
         </Menu>
         <DockPanel LastChildFill="True">
-            <DataGrid DockPanel.Dock="Left" x:Name="DGEmployee" ColumnHeaderHeight="40" AutoGenerateColumns="False" Margin="10 40 0 40"
+            <DataGrid DockPanel.Dock="Left" x:Name="DGEmployee" ColumnHeaderHeight="40" AutoGenerateColumns="False" Margin="10 40 10 40"
                       ScrollViewer.HorizontalScrollBarVisibility="Visible">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="ID" IsReadOnly="True" Binding="{Binding Path=ID}" />
                     <DataGridTextColumn Header="ФИО" IsReadOnly="True" Binding="{Binding Path=FullName}" />
                     <DataGridTextColumn Header="Смена" IsReadOnly="True" Binding="{Binding Path=Schedule, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                </DataGrid.Columns>
-            </DataGrid>
-            <DataGrid DockPanel.Dock="Right" x:Name="DGSchedule" AutoGenerateColumns="False" Margin="0 40 10 40" SelectionUnit="Cell" SelectionMode="Single"
-                      ColumnHeaderHeight="40"
-                      KeyUp="DGSchedule_KeyUp"
-                      ScrollViewer.CanContentScroll="True"
-                      ScrollViewer.VerticalScrollBarVisibility="Auto"
-                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                      MouseDoubleClick="DGSchedule_MouseDoubleClick">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="ID" IsReadOnly="True" Binding="{Binding [0]}" />
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>

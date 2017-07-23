@@ -5,10 +5,6 @@ using System.Data;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Data;
-using System.Windows.Input;
-using System.Windows.Media;
 
 namespace Scheduler
 {
@@ -18,7 +14,6 @@ namespace Scheduler
         private ObservableCollection<Worker> Staff;
         private int id;
         private DateTime MinStartShift, MaxEndShift;
-        private int[][] Scheduler;
 
         public MainWindow()
         {
@@ -66,8 +61,8 @@ namespace Scheduler
                 foreach (DataRow row in edi.tb.Rows)
                     if (row[1].ToString() == "Оффлайн")
                         SearchAndAddWorker(row);
-                AddNewColumnsInDG();
                 DGEmployee.ItemsSource = Staff;
+                GenerateSchedule();
             }
         }
 
@@ -88,40 +83,6 @@ namespace Scheduler
             {
                 LeftTxtBlock.Text = $"Ошибка! Нет данных за {DateTime.Today.ToShortDateString()}";
             }
-        }
-
-        private void AddNewColumnsInDG()
-        {
-            foreach(Worker w in Staff)
-            {
-                if (MinStartShift > w.StartShift || MinStartShift == DateTime.Today)
-                    MinStartShift = w.StartShift;
-                if (MaxEndShift < w.EndShift || MaxEndShift == DateTime.Today)
-                    MaxEndShift = w.EndShift;
-            }
-            List<string> label = new List<string>();
-            int count = 0;
-            for(DateTime start = MinStartShift; start < MaxEndShift; start = start.AddMinutes(5))
-            {
-                label.Add(start.ToShortTimeString() + "-" + start.AddMinutes(5).ToShortTimeString() +
-                    "\n[100%]");
-                count++;
-            }
-            Scheduler = new int[id][];
-            for (int i = 0; i < id; i++)
-            {
-                Scheduler[i] = new int[count + 1];
-                Scheduler[i][0] = i + 1;
-            }
-            foreach(string str in label)
-            {
-                DataGridTextColumn column = new DataGridTextColumn();
-                column.Header = str;
-                column.IsReadOnly = true;
-                column.Binding = new Binding(String.Format($"[{label.LastIndexOf(str) + 1}]"));
-                DGSchedule.Columns.Add(column);
-            }
-            DGSchedule.ItemsSource = Scheduler;
         }
 
         private void LoadingSettings()
@@ -148,51 +109,6 @@ namespace Scheduler
             }
         }
 
-        private void DGSchedule_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            DataGrid dg = sender as DataGrid;
-            int[] array = (int[])dg.CurrentItem;
-            int col = dg.CurrentColumn.DisplayIndex, row = array[0] - 1;
-            if (Scheduler[row][col] == 1) Scheduler[row][col] = 0;
-            else Scheduler[row][col] = 1;
-            int count = 0;
-            for (int i = 0; i < id; i++)
-                if (Scheduler[i][col] == 1) count++;
-            int freepercent = 100 - count * 100 / id;
-            string header = dg.CurrentColumn.Header.ToString();
-            int idx = header.IndexOf('[');
-            header = header.Remove(idx + 1);
-            header += $"{freepercent}%]";
-            dg.CurrentColumn.Header = header;
-            DGSchedule.ItemsSource = null;
-            DGSchedule.ItemsSource = Scheduler;
-        }
-
-        private void DGSchedule_KeyUp(object sender, System.Windows.Input.KeyEventArgs e)
-        {
-            DataGrid dg = sender as DataGrid;
-            int col = dg.CurrentColumn.DisplayIndex;
-            if (e.Key == Key.Space && col != 0)
-            {
-                int[] array = (int[])dg.CurrentItem;
-                int row = array[0] - 1;
-                if (Scheduler[row][col] == 1) Scheduler[row][col] = 0;
-                else Scheduler[row][col] = 1;
-                int count = 0;
-                for (int i = 0; i < id; i++)
-                    if (Scheduler[i][col] == 1) count++;
-                int freepercent = 100 - count * 100 / id;
-                string header = dg.CurrentColumn.Header.ToString();
-                int idx = header.IndexOf('[');
-                header = header.Remove(idx + 1);
-                header += $"{freepercent}%]";
-                dg.CurrentColumn.Header = header;
-                DGSchedule.ItemsSource = null;
-                DGSchedule.ItemsSource = Scheduler;
-                SelectCellByIndex(DGSchedule, row, col);
-            }
-        }
-
         private void SaveSettings()
         {
             StreamWriter wrSettings = new StreamWriter(@"Spreader.INI", false, System.Text.Encoding.Default);
@@ -203,82 +119,31 @@ namespace Scheduler
             LeftTxtBlock.Text = "Настройки сохранены в файл: Spreader.INI";
         }
 
-        public static T FindVisualChild<T>(DependencyObject obj) where T : DependencyObject
+        private void GenerateSchedule()
         {
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(obj); i++)
-            {
-                DependencyObject child = VisualTreeHelper.GetChild(obj, i);
-                if (child != null && child is T)
-                    return (T)child;
-                else
-                {
-                    T childOfChild = FindVisualChild<T>(child);
-                    if (childOfChild != null)
-                        return childOfChild;
-                }
-            }
-            return null;
-        }
-
-        public static DataGridCell GetCell(DataGrid dataGrid, DataGridRow rowContainer, int column)
-        {
-            if (rowContainer != null)
-            {
-                DataGridCellsPresenter presenter = FindVisualChild<DataGridCellsPresenter>(rowContainer);
-                if (presenter == null)
-                {
-                    /* if the row has been virtualized away, call its ApplyTemplate() method
-                     * to build its visual tree in order for the DataGridCellsPresenter
-                     * and the DataGridCells to be created */
-                    rowContainer.ApplyTemplate();
-                    presenter = FindVisualChild<DataGridCellsPresenter>(rowContainer);
-                }
-                if (presenter != null)
-                {
-                    DataGridCell cell = presenter.ItemContainerGenerator.ContainerFromIndex(column) as DataGridCell;
-                    if (cell == null)
-                    {
-                        /* bring the column into view
-                         * in case it has been virtualized away */
-                        dataGrid.ScrollIntoView(rowContainer, dataGrid.Columns[column]);
-                        cell = presenter.ItemContainerGenerator.ContainerFromIndex(column) as DataGridCell;
-                    }
-                    return cell;
-                }
-            }
-            return null;
-        }
-
-        public static void SelectCellByIndex(DataGrid dataGrid, int rowIndex, int columnIndex)
-        {
-            if (!dataGrid.SelectionUnit.Equals(DataGridSelectionUnit.Cell))
-                throw new ArgumentException("The SelectionUnit of the DataGrid must be set to Cell.");
-
-            if (rowIndex < 0 || rowIndex > (dataGrid.Items.Count - 1))
-                throw new ArgumentException(string.Format("{0} is an invalid row index.", rowIndex));
-
-            if (columnIndex < 0 || columnIndex > (dataGrid.Columns.Count - 1))
-                throw new ArgumentException(string.Format("{0} is an invalid column index.", columnIndex));
-
-            dataGrid.SelectedCells.Clear();
-
-            object item = dataGrid.Items[rowIndex]; //=Product X
-            DataGridRow row = dataGrid.ItemContainerGenerator.ContainerFromIndex(rowIndex) as DataGridRow;
-            if (row == null)
-            {
-                dataGrid.ScrollIntoView(item);
-                row = dataGrid.ItemContainerGenerator.ContainerFromIndex(rowIndex) as DataGridRow;
-            }
-            if (row != null)
-            {
-                DataGridCell cell = GetCell(dataGrid, row, columnIndex);
-                if (cell != null)
-                {
-                    DataGridCellInfo dataGridCellInfo = new DataGridCellInfo(cell);
-                    dataGrid.SelectedCells.Add(dataGridCellInfo);
-                    cell.Focus();
-                }
-            }
+            StreamWriter result = new StreamWriter(@"result.txt", false, System.Text.Encoding.Default);
+            DateTime Start;
+            for (int A = 60;A<=120;A+=15)
+                for(int B =75;B<=135;B+=15)
+                    for(int C=90;C<=150;C+=15)
+                        for(int D=75;D<=135;D+=15)
+                            for(int E=90;E<=150;E+=15)
+                                if(A+B+C+D+E == 600)
+                                {
+                                    Start = DateTime.Today.AddHours(9);
+                                    Start = Start.AddMinutes(A);
+                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(15).ToShortTimeString() + " ");
+                                    Start = Start.AddMinutes(B);
+                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(30).ToShortTimeString() + " ");
+                                    Start = Start.AddMinutes(C);
+                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(15).ToShortTimeString() + " ");
+                                    Start = Start.AddMinutes(D);
+                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(30).ToShortTimeString() + " ");
+                                    Start = Start.AddMinutes(E);
+                                    result.Write(Start.ToShortTimeString() + " - " + Start.AddMinutes(15).ToShortTimeString() + " ");
+                                    result.WriteLine();
+                                }
+            result.Close();
         }
     }
 }
