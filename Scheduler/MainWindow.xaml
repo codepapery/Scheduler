@@ -13,22 +13,19 @@
             <MenuItem Header="Выход" Height="25" Width="51" Click="MenuItem_Click"/>
             <MenuItem Header="О программе" Height="25" Width="89" Click="MenuItem_Click"/>
         </Menu>
-        <DockPanel LastChildFill="True">
-            <DataGrid DockPanel.Dock="Left" x:Name="DGEmployee" AutoGenerateColumns="False" Margin="10 40 10 40"
-                      ScrollViewer.HorizontalScrollBarVisibility="Visible">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="ID" IsReadOnly="True" Binding="{Binding Path=ID}" />
-                    <DataGridTextColumn Header="ФИО" IsReadOnly="True" Binding="{Binding Path=FullName}" />
-                    <DataGridTextColumn Header="Смена" IsReadOnly="True" Binding="{Binding Path=Schedule, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <DataGridTextColumn Header="Перерыв 1" Binding="{Binding Path=Schedule1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <DataGridTextColumn Header="Перерыв 2" Binding="{Binding Path=Schedule2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <DataGridTextColumn Header="Перерыв 3" Binding="{Binding Path=Schedule3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <DataGridTextColumn Header="Перерыв 4" Binding="{Binding Path=Schedule4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <DataGridTextColumn Header="Перерыв 5" Binding="{Binding Path=Schedule5, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                </DataGrid.Columns>
-            </DataGrid>
-        </DockPanel>
-        <StatusBar Margin="10,0,10,10" Height="25" VerticalAlignment="Bottom">
+        <DataGrid x:Name="DGEmployee" AutoGenerateColumns="False" Margin="10,73,10,40">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" IsReadOnly="True" Binding="{Binding Path=ID}" />
+                <DataGridTextColumn Header="ФИО" IsReadOnly="True" Binding="{Binding Path=FullName}" />
+                <DataGridTextColumn Header="Смена" IsReadOnly="True" Binding="{Binding Path=Schedule, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="Перерыв 1" IsReadOnly="True" Binding="{Binding Path=Schedule1}" />
+                <DataGridTextColumn Header="Перерыв 2" IsReadOnly="True" Binding="{Binding Path=Schedule2}" />
+                <DataGridTextColumn Header="Перерыв 3" IsReadOnly="True" Binding="{Binding Path=Schedule3}" />
+                <DataGridTextColumn Header="Перерыв 4" IsReadOnly="True" Binding="{Binding Path=Schedule4}" />
+                <DataGridTextColumn Header="Перерыв 5" IsReadOnly="True" Binding="{Binding Path=Schedule5}" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <StatusBar Margin="10 0 10 10" Height="25" VerticalAlignment="Bottom">
             <StatusBar.ItemsPanel>
                 <ItemsPanelTemplate>
                     <Grid>
@@ -44,5 +41,7 @@
                 <TextBlock x:Name="RightTxtBlock"/>
             </StatusBarItem>
         </StatusBar>
+        <Label Content="Выберете дату: " HorizontalAlignment="Left" Margin="10,40,0,0" VerticalAlignment="Top" Width="97"/>
+        <DatePicker x:Name="DPSchedule" HorizontalAlignment="Left" Margin="107,42,0,0" VerticalAlignment="Top"/>
     </Grid>
 </Window>

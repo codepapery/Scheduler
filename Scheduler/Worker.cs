@@ -6,67 +6,23 @@ namespace Scheduler
     class Worker : INotifyPropertyChanged
     {
         private string mSchedule;
-        private string mSchedule1;
-        private string mSchedule2;
-        private string mSchedule3;
-        private string mSchedule4;
-        private string mSchedule5;
+        public double TimeSheet;
+        public string Schedule1 { get; set; }
+        public string Schedule2 { get; set; }
+        public string Schedule3 { get; set; }
+        public string Schedule4 { get; set; }
+        public string Schedule5 { get; set; }
         public int ID { get; protected set; }
         public DateTime StartShift { get; protected set; }
         public DateTime EndShift { get; protected set; }
         public string FullName { get; protected set; }
-        public double FRV { get; set; }
+        public double WorkHours { get; set; }
         public string Schedule
         {
             get { return mSchedule; }
             set
             {
                 mSchedule = value;
-                OnPropertyChanged("Schedule");
-            }
-        }
-        public string Schedule1
-        {
-            get { return mSchedule1; }
-            set
-            {
-                mSchedule1 = value;
-                OnPropertyChanged("Schedule");
-            }
-        }
-        public string Schedule2
-        {
-            get { return mSchedule2; }
-            set
-            {
-                mSchedule2 = value;
-                OnPropertyChanged("Schedule");
-            }
-        }
-        public string Schedule3
-        {
-            get { return mSchedule3; }
-            set
-            {
-                mSchedule3 = value;
-                OnPropertyChanged("Schedule");
-            }
-        }
-        public string Schedule4
-        {
-            get { return mSchedule4; }
-            set
-            {
-                mSchedule4 = value;
-                OnPropertyChanged("Schedule");
-            }
-        }
-        public string Schedule5
-        {
-            get { return mSchedule5; }
-            set
-            {
-                mSchedule5 = value;
                 OnPropertyChanged("Schedule");
             }
         }
@@ -99,7 +55,7 @@ namespace Scheduler
                 try
                 {
                     double dStart = 0, dEnd = 0;
-                    FRV = 0;
+                    WorkHours = 0;
                     string[] result = Schedule.Split('/');
                     foreach (string str in result)
                     {
@@ -112,13 +68,13 @@ namespace Scheduler
                         if (EndShift.Add(ts) < EndShift || EndShift == DateTime.Today)
                             EndShift = DateTime.Today.Add(ts);
                         dEnd += ts.TotalHours;
-                        FRV += dEnd - dStart;
+                        WorkHours += dEnd - dStart;
                         dEnd = dStart = 0;
                     }
                 }
                 catch (Exception)
                 {
-                    FRV = -1;
+                    WorkHours = -1;
                 }
 
             }

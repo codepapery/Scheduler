@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,7 +12,7 @@ namespace Scheduler
     public partial class MainWindow : Window
     {
         private SettingsStruct MainSettings;
-        private ObservableCollection<Worker> Staff;
+        private List<Worker> Staff;
         private int id;
         private DateTime MinStartShift, MaxEndShift;
 
@@ -20,6 +21,8 @@ namespace Scheduler
             InitializeComponent();
             MinStartShift = MaxEndShift = DateTime.Today;
             LoadingSettings();
+            DPSchedule.BlackoutDates.AddDatesInPast();
+            DPSchedule.SelectedDate = DateTime.Today;
             RightTxtBlock.Text = "Сегодня: " + DateTime.Today.ToShortDateString();
         }
 
@@ -56,11 +59,32 @@ namespace Scheduler
                     return;
                 }
 
-                Staff = new ObservableCollection<Worker>();
+                Staff = new List<Worker>();
                 id = 0;
                 foreach (DataRow row in edi.tb.Rows)
                     if (row[1].ToString() == "Оффлайн")
                         SearchAndAddWorker(row);
+
+                if (!edi.Connection())
+                {
+                    LeftTxtBlock.Text = edi.ErrorMessage;
+                    return;
+                }
+                if (!edi.ImportTable("Табель$"))
+                {
+                    LeftTxtBlock.Text = edi.ErrorMessage;
+                    return;
+                }
+
+                foreach (DataRow row in edi.tb.Rows)
+                {
+                    int curday = DPSchedule.SelectedDate.Value.Day;
+                    int offsetday = 5 + curday;
+                    int idx = Staff.FindIndex(x => x.FullName == row[4].ToString());
+                    if (idx != -1)
+                        Staff[idx].TimeSheet = Convert.ToDouble(row[offsetday]);
+                }
+
                 foreach (Worker man in Staff)
                     GenerateSchedule(man);
                 DGEmployee.ItemsSource = Staff;
@@ -69,7 +93,7 @@ namespace Scheduler
 
         private void SearchAndAddWorker(DataRow row)
         {
-            int curday = DateTime.Now.Day;
+            int curday = DPSchedule.SelectedDate.Value.Day;
             int offsetday = 5 + curday;
             try
             {
@@ -123,7 +147,7 @@ namespace Scheduler
         private void GenerateSchedule(Worker man)
         {
             DateTime Start;
-            if (man.FRV != 12) return;
+            if (man.WorkHours != 12) return;
             for (int A = 60; A <= 120; A += 15)
                 for (int B = 75; B <= 135; B += 15)
                     for (int C = 90; C <= 150; C += 15)
@@ -133,20 +157,20 @@ namespace Scheduler
                                 {
                                     Start = man.StartShift;
                                     Start = Start.AddMinutes(A);
-                                    man.Schedule1 = Start.ToShortTimeString() + " - " + 
-                                        Start.AddMinutes(15).ToShortTimeString();
+                                    man.Schedule1 = Start.ToString("t", CultureInfo.CreateSpecificCulture("fr-fr")) + " - " + 
+                                        Start.AddMinutes(15).ToString("t", CultureInfo.CreateSpecificCulture("fr-fr"));
                                     Start = Start.AddMinutes(B);
-                                    man.Schedule2 = Start.ToShortTimeString() + " - " + 
-                                        Start.AddMinutes(30).ToShortTimeString();
+                                    man.Schedule2 = Start.ToString("t", CultureInfo.CreateSpecificCulture("fr-fr")) + " - " + 
+                                        Start.AddMinutes(30).ToString("t", CultureInfo.CreateSpecificCulture("fr-fr"));
                                     Start = Start.AddMinutes(C);
-                                    man.Schedule3 = Start.ToShortTimeString() + " - " +
-                                        Start.AddMinutes(15).ToShortTimeString();
+                                    man.Schedule3 = Start.ToString("t", CultureInfo.CreateSpecificCulture("fr-fr")) + " - " +
+                                        Start.AddMinutes(15).ToString("t", CultureInfo.CreateSpecificCulture("fr-fr"));
                                     Start = Start.AddMinutes(D);
-                                    man.Schedule4 = Start.ToShortTimeString() + " - " +
-                                        Start.AddMinutes(30).ToShortTimeString();
+                                    man.Schedule4 = Start.ToString("t", CultureInfo.CreateSpecificCulture("fr-fr")) + " - " +
+                                        Start.AddMinutes(30).ToString("t", CultureInfo.CreateSpecificCulture("fr-fr"));
                                     Start = Start.AddMinutes(E);
-                                    man.Schedule5 = Start.ToShortTimeString() + " - " +
-                                        Start.AddMinutes(15).ToShortTimeString();
+                                    man.Schedule5 = Start.ToString("t", CultureInfo.CreateSpecificCulture("fr-fr")) + " - " +
+                                        Start.AddMinutes(15).ToString("t", CultureInfo.CreateSpecificCulture("fr-fr"));
                                     break;
                                 }
         }
