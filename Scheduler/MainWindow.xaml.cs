@@ -82,7 +82,14 @@ namespace Scheduler
                     int offsetday = 5 + curday;
                     int idx = Staff.FindIndex(x => x.FullName == row[4].ToString());
                     if (idx != -1)
-                        Staff[idx].TimeSheet = Convert.ToDouble(row[offsetday]);
+                    {
+                        if(row[offsetday].GetType() == typeof(DateTime))
+                        {
+                            DateTime date = Convert.ToDateTime(row[offsetday]);
+                            Staff[idx].TimeSheet = date.ToOADate() - 1;
+                        }
+                        else Staff[idx].TimeSheet = Convert.ToDouble(row[offsetday]);
+                    }
                 }
 
                 foreach (Worker man in Staff)
